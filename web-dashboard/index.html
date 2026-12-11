@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse4AI Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e5603d'/%3E%3Cpath d='M9 22V10l7 7 7-7v12' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  /* Muse4AI desktop palette, desktop/src/renderer/styles.css. */
+  --bg:#f7f4ee; --surface:#fbf9f5; --sunken:#efe9df; --line:rgb(26 24 20 / .14);
+  --fg:#1a1814; --muted:#5f5a52; --faint:#6e695f;
+  --accent:#2e63e6; --accent-ink:#1a50d7; --accent-soft:#e6ebfb;
+  --ok:#2d664d; --ok-soft:#e6f4ec; --warn:#7a5310; --warn-soft:#fdf3e1; --err:#a2352e; --err-soft:#fbeae8;
+  --on-accent:#fff;
+  --info:#3b5bdb; --info-soft:#e9edfc;
+  --shadow:0 1px 2px rgba(30,25,20,.04),0 8px 24px rgba(30,25,20,.06);
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151413; --surface:#1e1c1b; --sunken:#262422; --line:#302d2b;
+  --fg:#f1eeea; --muted:#a8a29b; --faint:#a39c94;
+  --accent:#91b0ff; --accent-ink:#b1c8ff; --accent-soft:#202b49; --on-accent:#151413;
+  --ok:#5cc28c; --ok-soft:#1c2e24; --warn:#e0a240; --warn-soft:#33281a; --err:#f07a70; --err-soft:#3a1f1d;
+  --info:#8da2ff; --info-soft:#1f2440;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent-ink)}
+.shell{display:grid;grid-template-columns:248px 1fr;gap:28px;padding:14px;min-height:100vh}
+aside{position:sticky;top:14px;align-self:start;height:calc(100vh - 28px);background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:18px 14px;display:flex;flex-direction:column;overflow:auto}
+.lights{display:flex;gap:7px;padding:0 6px 18px}.lights i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.brand{display:flex;gap:12px;align-items:center;padding:0 6px 18px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.brand b{display:block;font-size:17px;letter-spacing:-.02em}.brand small{color:var(--muted);font-size:12px}
+nav a{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:10px;color:var(--fg);text-decoration:none;opacity:.82;margin-bottom:2px}
+nav a:hover{background:var(--sunken);opacity:1}
+nav a[aria-current=page]{background:var(--sunken);opacity:1;font-weight:550}
+nav a[aria-current=page] svg{color:var(--accent)}
+nav h6{margin:16px 10px 6px;font-size:11px;letter-spacing:.06em;color:var(--faint);font-weight:650}
+.badge{margin-left:auto;font-size:11px;font-weight:650;padding:1px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.foot{margin-top:auto;padding:10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}
+main{padding:10px 14px 40px 0;min-width:0;max-width:1240px}
+header{display:flex;align-items:flex-start;gap:14px;margin:6px 0 24px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;letter-spacing:-.025em;display:flex;gap:10px;align-items:center}
+header h1 svg{color:var(--accent)}
+header p{margin:2px 0 0;color:var(--muted)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:24px;margin-bottom:24px;min-width:0}
+.card h2{margin:0 0 16px;font-size:17px;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+.card h2 svg{color:var(--accent)}
+.card h2 .tools{font-size:14px;font-weight:400;letter-spacing:0}
+.card h3{margin:22px 0 10px;font-size:14px;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--on-accent);transition:background .15s,transform .1s;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--accent-ink)}.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--sunken);color:var(--fg);font-weight:550}.btn.ghost:hover{background:var(--line)}
+.btn.danger{background:var(--err-soft);color:var(--err)}.btn.danger:hover{background:var(--line)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.icon-btn{border:0;background:var(--sunken);width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon-btn:hover{color:var(--fg);background:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
+.stats div{padding:14px 18px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats dt{color:var(--muted);font-size:12px}.stats dd{margin:2px 0 0;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:550;color:var(--muted);padding:0 12px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
+tr.sel td{background:var(--accent-soft)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.err{background:var(--err-soft);color:var(--err)}.pill.info{background:var(--info-soft);color:var(--info)}
+.tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--sunken);color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:3px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.bar i.warn{background:var(--warn)}.bar i.err{background:var(--err)}
+.sub{color:var(--muted);font-size:12px}
+.form{display:grid;gap:16px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+.row>label,.row>.lbl{padding-top:8px;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;background:var(--sunken);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:550;display:inline-flex;gap:7px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+textarea,select,input[type=number],input[type=text]{width:100%;background:var(--sunken);border:1px solid transparent;border-radius:12px;padding:9px 14px;outline:0;transition:border-color .15s,background .15s}
+textarea:focus,select:focus,input:focus{border-color:var(--accent);background:var(--surface)}
+textarea{min-height:100px;resize:vertical;line-height:1.55}
+textarea.code{font-family:var(--mono);font-size:13px;min-height:340px}
+[data-view=accounts]{--account-accent:#a64228;--account-on-accent:#fff;--account-hover:#87331f}
+@media(prefers-color-scheme:dark){[data-view=accounts]{--account-accent:#ed9a7f;--account-on-accent:#20140e;--account-hover:#f7b399}}
+.account-primary{background:var(--account-accent);color:var(--account-on-accent)}
+.account-primary:hover{background:var(--account-hover)}
+.btn.verified-action{background:var(--ok-soft);color:var(--ok)}
+.btn.verified-action:hover{text-decoration:underline}
+.account-heading{display:flex;flex-wrap:nowrap;align-items:center;gap:14px}
+.account-heading img{flex:none;border-radius:12px}
+.account-card h2{margin-bottom:4px}
+.connection-list{margin:16px 0}
+.connection-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-block-start:1px solid var(--line)}
+.connection-row strong{display:block;overflow-wrap:anywhere;margin-bottom:5px}
+.connection-row .meta{gap:6px}
+.connection-row .acts{justify-content:flex-end}
+.connection-row button:disabled{cursor:wait}
+.account-disclosure>summary{width:max-content;max-width:100%}
+.account-form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-top:14px;padding:16px;background:var(--sunken);border-radius:12px}
+.account-form label{display:grid;gap:5px;min-width:0;flex:1 1 180px}
+.account-form :is(input,select){background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;min-width:0}
+.account-form :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.connection-edit{grid-column:1/-1;margin-top:0}
+#account-message:not(:empty){padding:10px 14px;background:var(--sunken);border-radius:10px}
+#account-login{max-height:95dvh}
+#account-login-frame{display:block;width:auto;max-width:100%;max-height:65dvh;margin-inline:auto;border-radius:8px}
+@media(max-width:520px){.connection-row{grid-template-columns:minmax(0,1fr)}.connection-row .acts{justify-content:flex-start}.account-card{padding:16px}}
+::placeholder{color:var(--faint)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:12px}
+.inline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.inline select{width:auto;min-width:190px}.inline input[type=number]{width:90px}
+.check{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.drop{position:relative;display:grid;justify-items:center;gap:5px;border:1px dashed var(--faint);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--accent);background:var(--accent-soft)}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop strong{color:var(--fg)}
+#create-form .seg{justify-self:start}
+#ref-chips:empty{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--sunken);border-radius:10px;padding:4px 6px 4px 4px;font-size:12px}
+.chip img,.chip .ph{width:32px;height:32px;border-radius:7px;object-fit:cover;background:var(--line);display:grid;place-items:center}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:2px}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;font-size:13px;background:var(--warn-soft);color:var(--warn)}
+.notice.err{background:var(--err-soft);color:var(--err)}.notice.ok{background:var(--ok-soft);color:var(--ok)}.notice.info{background:var(--info-soft);color:var(--info)}
+.notice svg{flex:none;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface)}
+.media{aspect-ratio:16/9;background:var(--sunken);display:grid;place-items:center;color:var(--faint);position:relative}
+.media video,.media img{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.spin{width:26px;height:26px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
+.spin.sm{width:14px;height:14px;border-width:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.bar i{transition:none}}
+.tile .body{padding:12px 14px 14px;display:grid;gap:8px;flex:1;align-content:start}
+.tile p{margin:0;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tile .acts{margin-top:auto;padding-top:4px}
+details.more>summary{list-style:none;cursor:pointer}details.more>summary::-webkit-details-marker{display:none}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;margin-top:8px}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty svg{color:var(--faint);margin-bottom:8px}
+.split{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.list{display:grid;gap:4px}
+.list button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;display:grid;gap:2px}
+.list button:hover{background:var(--sunken)}
+.list button[aria-current=true]{background:var(--accent-soft)}
+.list button b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thread{display:grid;gap:14px;max-height:62vh;overflow:auto;padding:4px 4px 4px 0}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;line-height:1.55}
+.msg.me{justify-self:end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px}
+.msg.ai{justify-self:start;background:var(--sunken);border-bottom-left-radius:4px}
+.msg .sub{margin-top:6px}.msg.me .sub{color:inherit}
+.composer{display:grid;gap:10px;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--muted);font-weight:550;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 16px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.files{display:grid;gap:2px}
+.files button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:12.5px}
+.files button:hover{background:var(--sunken)}.files button[aria-current=true]{background:var(--accent-soft)}
+.files button .sub{margin-left:auto;font-family:system-ui}
+.turn{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.turn .q{font-weight:550;white-space:pre-wrap}
+.turn .a{white-space:pre-wrap;background:var(--sunken);border-radius:10px;padding:12px;line-height:1.55;max-height:420px;overflow:auto}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:440px;z-index:9}
+.toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:18px;padding:24px;background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(460px,92vw)}
+dialog::backdrop{background:rgba(20,15,10,.35)}
+dialog h3{margin:0 0 8px}
+[hidden]{display:none!important}
+@media (max-width:980px){.split{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:16px}
+  aside{position:static;height:auto}
+  nav{display:flex;flex-wrap:wrap;gap:4px}nav h6,.foot,.lights{display:none}
+  main{padding:0}.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .row{grid-template-columns:1fr;gap:6px}.row>label,.row>.lbl{padding-top:0}
+  .resp thead{display:none}.resp td{display:block;border:0;padding:3px 0}.resp tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 014 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-badge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M15 10h3.5M15 13.5h3.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+    <symbol id="i-lib" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 15.3c1.6.7 2.6 2.3 3 4.7"/></g></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></g></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="6" width="13.5" height="12" rx="2"/><path d="M16 10.5l5.5-3v9l-5.5-3z"/></g></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 01-15.5 6.2L3 16M3 12a9 9 0 0115.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></g></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6.5 10.5L12 16l5.5-5.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6.5 9.5L12 4l5.5 5.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V18a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-extend" viewBox="0 0 24 24"><path d="M3 12h13M12 7l5 5-5 5M20 5v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="brand">
+      <img class="logo" src="/brand.png" alt="" width="40" height="40">
+      <div><b>Muse4AI</b><small id="ver">connecting…</small></div>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#overview" data-page="overview"><svg width="18" height="18"><use href="#i-grid"/></svg>Overview</a>
+      <a href="#accounts" data-page="accounts"><svg width="18" height="18"><use href="#i-users"/></svg>Accounts</a>
+      <h6>CREATE</h6>
+      <a href="#create" data-page="create"><svg width="18" height="18"><use href="#i-spark"/></svg>Create</a>
+      <a href="#jobs" data-page="jobs"><svg width="18" height="18"><use href="#i-list"/></svg>Jobs<span class="badge" id="nav-jobs" hidden></span></a>
+      <a href="#chat" data-page="chat"><svg width="18" height="18"><use href="#i-chat"/></svg>Chat</a>
+      <a href="#library" data-page="library"><svg width="18" height="18"><use href="#i-lib"/></svg>Library</a>
+      <h6>TEAM</h6>
+      <a href="#employees" data-page="employees"><svg width="18" height="18"><use href="#i-badge"/></svg>Employees</a>
+      <a href="#tasks" data-page="tasks"><svg width="18" height="18"><use href="#i-check"/></svg>Tasks<span class="badge" id="nav-tasks" hidden></span></a>
+      <h6>SYSTEM</h6>
+      <a href="#settings" data-page="settings"><svg width="18" height="18"><use href="#i-monitor"/></svg>Settings</a>
+    </nav>
+    <div class="foot"><span class="dot" id="conn-dot"></span><span id="conn-text">Checking API…</span></div>
+  </aside>
+
+  <main>
+    <!-- ================= Overview ================= -->
+    <section data-view="overview">
+      <header>
+        <div><h1><svg width="24" height="24"><use href="#i-grid"/></svg>Overview</h1><p>Muse accounts, quota and how each one connects</p></div>
+        <div class="tools"><button class="icon-btn" data-refresh title="Refresh" aria-label="Refresh"><svg width="18" height="18"><use href="#i-refresh"/></svg></button></div>
+      </header>
+      <div class="card">
+        <dl class="stats">
+          <div><dt>Accounts</dt><dd id="s-total">–</dd></div>
+          <div><dt>Ready</dt><dd id="s-ready">–</dd></div>
+          <div><dt>Busy</dt><dd id="s-busy">–</dd></div>
+          <div><dt>Need attention</dt><dd id="s-attn">–</dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <h2><svg width="20" height="20"><use href="#i-users"/></svg>Accounts<span class="tools"><a href="#accounts">Manage accounts and proxies</a></span></h2>
+        <table class="resp">
+          <thead><tr><th>Account</th><th>State</th><th>Weekly limit</th><th>Extra</th><th>Connection</th><th>Employee</th><th class="num">Running</th></tr></thead>
+          <tbody id="acc-body"><tr><td colspan="7" class="empty">Loading accounts…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2><svg width="20" height="20"><use href="#i-spark"/></svg>What Muse can do</h2>
+        <div class="acts" id="caps"></div>
+      </div>
+    </section>
+
+    <section data-view="accounts" hidden>
+      <header class="account-heading"><img src="/brand.png" alt="" width="48" height="48"><div><h1>Muse accounts</h1><p><span id="account-count">Loading connections…</span> · Manage sign-in and proxies</p></div></header>
+      <p id="account-message" role="status" class="sub"></p>
+      <div class="card account-card">
+        <h2>Connections</h2>
+        <p class="sub">Ready and Busy describe account activity. Verified means Muse confirmed the session in the last 30 minutes. Click it to check again.</p>
+        <div id="account-list" class="connection-list"><p class="sub">Loading connections…</p></div>
+        <details class="more account-disclosure" id="account-add-panel">
+          <summary class="btn account-primary sm"><svg width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Add connection</summary>
+          <form id="account-add" class="account-form">
+            <label>Account alias <input name="alias" type="text" maxlength="100" required></label>
+            <label>Proxy <select name="proxy" required></select></label>
+            <button type="submit" class="btn account-primary sm">Add and sign in</button>
+          </form>
+        </details>
+      </div>
+      <dialog id="account-login" aria-labelledby="account-login-title" style="width:min(1000px,96vw)">
+        <h3 id="account-login-title">Sign in to Muse</h3>
+        <p id="account-login-status" role="status">Opening the Muse sign-in page…</p>
+        <p class="sub">Click a field in the live page and type. Clipboard paste is not available here.</p>
+        <img id="account-login-frame" tabindex="0" alt="Live Muse sign-in page. Click a field, then type to sign in." hidden>
+        <div class="acts" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn ghost" id="account-login-cancel">Close</button>
+          <button class="btn account-primary" id="account-login-check" disabled>Check sign-in</button>
+        </div>
+      </dialog>
+    </section>
+
+    <section data-view="settings" hidden>
+      <header><div><h1>Settings</h1><p>Choose where new files are saved and manage the shared proxy pool.</p></div></header>
+      <p id="settings-message" role="status" class="sub"></p>
+      <div class="card account-card">
+        <h2>Output storage</h2>
+        <form id="storage-settings" class="account-form">
+          <label>Save new files to <select name="storage"><option value="local">Local library (Pictures/Muse4AI)</option><option value="smb">SMB (/mnt/smb/tmp/Muse4AI)</option></select></label>
+          <button class="btn sm" type="submit" disabled>Save storage</button>
+        </form>
+        <p class="sub">Existing files stay where they are. Library shows both locations; Save to SMB remains available for local files.</p>
+      </div>
+      <div class="card account-card">
+        <h2>Default proxy</h2>
+        <form id="proxy-default" class="account-form">
+          <label>For new connections <select name="proxy"></select></label>
+          <button class="btn sm" type="submit" disabled>Save default</button>
+        </form>
+        <p class="sub">Choose a tested proxy or select Manually choose. Existing connections keep their assigned proxy. Muse4AI still requires a proxy.</p>
+        <h3>Account assignments</h3><div id="proxy-assignments" class="connection-list"></div>
+      </div>
+      <div class="card account-card">
+        <h2>Proxy pool</h2>
+        <p class="sub">Test a proxy before assigning it to a connection.</p>
+        <div id="proxy-list" class="connection-list"><p class="sub">Loading proxies…</p></div>
+        <details class="more account-disclosure" id="proxy-import-panel">
+          <summary class="btn ghost sm"><svg width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Import proxy</summary>
+          <form id="proxy-import" class="account-form" autocomplete="off">
+            <label>Proxy URL <input name="proxy" type="password" maxlength="4096" placeholder="http://host:port" required></label>
+            <button type="submit" class="btn account-primary sm">Import</button>
+          </form>
+        </details>
+      </div>
+    </section>
+    <!-- ================= Create ================= -->
+    <section data-view="create" hidden>
+      <header><div><h1><svg width="24" height="24"><use href="#i-spark"/></svg>Create</h1><p>Images and videos from text, or from your own pictures and clips</p></div></header>
+      <form class="card form" id="create-form" novalidate>
+        <div class="row"><span class="lbl">Type</span>
+          <div class="seg" role="group" aria-label="Job type">
+            <button type="button" data-kind="video" aria-pressed="true"><svg width="16" height="16"><use href="#i-video"/></svg>Video</button>
+            <button type="button" data-kind="image" aria-pressed="false"><svg width="16" height="16"><use href="#i-lib"/></svg>Image</button>
+          </div>
+        </div>
+        <div class="row"><label for="prompt">Prompt</label>
+          <div>
+            <textarea id="prompt" aria-describedby="prompt-help" placeholder="Scene: An orange cat surfs a wave at sunset.&#10;Camera: Low tracking shot.&#10;Dialogue: “I meant to do that.”"></textarea>
+            <div class="hint"><span id="prompt-help">One prompt makes one video or image. Line breaks are kept.</span><span id="prompt-count">0 / 4,000</span></div>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">References</span>
+          <div>
+            <label class="drop" id="ref-drop">
+              <input type="file" id="ref-input" aria-label="Choose reference files" aria-describedby="ref-help" accept="image/png,image/jpeg,image/webp,video/mp4" multiple>
+              <svg width="20" height="20" aria-hidden="true"><use href="#i-up"/></svg>
+              <strong>Choose reference files or drop them here</strong>
+              <span id="ref-help" class="sub">Optional · PNG, JPEG, WebP, or one MP4 · up to 20 MB per file</span>
+            </label>
+            <div class="chips" id="ref-chips"></div>
+          </div>
+        </div>
+        <div class="row"><label for="account">Account</label>
+          <div class="inline">
+            <select id="account" class="acct-select"></select>
+          </div>
+        </div>
+        <div id="create-msg" hidden></div>
+        <div class="row"><span></span><div><button class="btn" id="submit" type="submit"><svg width="16" height="16"><use href="#i-send"/></svg><span>Create video</span></button></div></div>
+      </form>
+    </section>
+
+    <!-- ================= Jobs ================= -->
+    <section data-view="jobs" hidden>
+      <header>
+        <div><h1><svg width="24" height="24"><use href="#i-list"/></svg>Jobs</h1><p>Images, videos and extensions sent from this dashboard</p></div>
+        <div class="tools">
+          <select id="job-filter" aria-label="Filter by status" style="width:auto">
+            <option value="">All</option><option value="running">Running</option><option value="queued">Queued</option><option value="succeeded">Done</option><option value="failed">Failed</option><option value="needs_review">Needs review</option><option value="cancelled">Cancelled</option>
+          </select>
+          <button class="icon-btn" data-refresh title="Refresh" aria-label="Refresh"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+      <div class="card" id="chains-card" hidden><h2><svg width="20" height="20"><use href="#i-extend"/></svg>Extend chains</h2><table class="resp"><thead><tr><th>Chain</th><th>Status</th><th>Steps</th><th>Plan</th><th>Latest</th><th></th></tr></thead><tbody id="chains"></tbody></table></div>
+      <div class="card"><div class="grid" id="jobs"></div><div id="jobs-more" hidden style="text-align:center;margin-top:18px"><button class="btn ghost sm" id="jobs-more-btn">Load more</button></div></div>
+    </section>
+
+    <!-- ================= Chat ================= -->
+    <section data-view="chat" hidden>
+      <header><div><h1><svg width="24" height="24"><use href="#i-chat"/></svg>Chat</h1><p>Talk to Muse directly. Each conversation stays on one account.</p></div></header>
+      <div class="split">
+        <div class="card" style="padding:16px">
+          <button class="btn sm" id="chat-new" style="width:100%;justify-content:center;margin-bottom:12px"><svg width="14" height="14"><use href="#i-plus"/></svg>New conversation</button>
+          <div class="list" id="chat-list"></div>
+        </div>
+        <div class="card">
+          <h2 id="chat-title">New conversation</h2>
+          <div class="thread" id="chat-thread"><div class="empty">Ask Muse anything. Attach documents (PDF, CSV, TXT, MD, JSON), images or an MP4.</div></div>
+          <form class="composer" id="chat-form">
+            <textarea id="chat-prompt" placeholder="Message Muse…" style="min-height:80px"></textarea>
+            <div class="chips" id="chat-chips" style="margin:0"></div>
+            <div class="inline">
+              <label class="btn ghost sm" style="cursor:pointer"><input type="file" id="chat-files" multiple hidden accept=".pdf,.csv,.txt,.md,.json,image/png,image/jpeg,image/webp,video/mp4"><svg width="14" height="14"><use href="#i-up"/></svg>Attach</label>
+              <select id="chat-account" class="acct-select" style="width:auto"></select>
+              <span class="sub" id="chat-acct-note" hidden>Continues on this conversation's account</span>
+              <button class="btn" type="submit" id="chat-send" style="margin-left:auto"><svg width="16" height="16"><use href="#i-send"/></svg>Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Library ================= -->
+    <section data-view="library" hidden>
+      <header>
+        <div><h1><svg width="24" height="24"><use href="#i-lib"/></svg>Library</h1><p id="lib-root">Every file Muse4AI saved on this server, including Studio and Batches</p></div>
+        <div class="tools">
+          <select id="lib-filter" style="width:auto" aria-label="Filter"><option value="">All files</option><option value="video">Videos</option><option value="image">Images</option><option value="other">Other</option></select>
+          <button class="icon-btn" data-refresh title="Refresh" aria-label="Refresh"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+      <div class="card"><div class="grid" id="lib"></div><div id="lib-more" hidden style="text-align:center;margin-top:18px"><button class="btn ghost sm" id="lib-more-btn">Show more</button></div></div>
+    </section>
+
+    <!-- ================= Employees ================= -->
+    <section data-view="employees" hidden>
+      <header>
+        <div><h1><svg width="24" height="24"><use href="#i-badge"/></svg>Employees</h1><p>Lasting profiles (identity, memory, skills) that each work on one Muse account</p></div>
+        <div class="tools">
+          <label class="btn ghost sm" style="cursor:pointer"><input type="file" id="emp-import" accept=".zip,application/zip" hidden><svg width="14" height="14"><use href="#i-up"/></svg>Import ZIP</label>
+          <button class="btn sm" id="emp-new-btn"><svg width="14" height="14"><use href="#i-plus"/></svg>New employee</button>
+        </div>
+      </header>
+      <form class="card form" id="emp-new" hidden>
+        <h2>New employee</h2>
+        <div class="row"><label for="en-name">Name</label><input type="text" id="en-name" required placeholder="Scriptwriter"></div>
+        <div class="row"><label for="en-handle">Handle</label><div><input type="text" id="en-handle" placeholder="scriptwriter"><div class="hint">Used as @handle. Made from the name when empty.</div></div></div>
+        <div class="row"><label for="en-desc">Job</label><textarea id="en-desc" placeholder="Writes punchy scripts for short videos" style="min-height:70px"></textarea></div>
+        <div class="row"><label for="en-account">Account</label><div><select id="en-account" class="free-acct-select"></select><div class="hint">Only free, ready accounts can be given. The employee starts with what that account already knows.</div></div></div>
+        <div class="row"><span class="lbl">When moving</span><div class="inline">
+          <select id="en-swap" style="width:auto"><option value="merge">Merge: keep what the new account holds</option><option value="clean">Clean: empty the new account first</option></select>
+          <label class="check"><input type="checkbox" id="en-auto"> Take a free account by itself if this one is lost</label></div></div>
+        <div class="row"><span></span><div class="acts"><button class="btn" type="submit">Create employee</button><button class="btn ghost" type="button" id="emp-new-cancel">Cancel</button></div></div>
+      </form>
+      <div class="split">
+        <div class="card" style="padding:16px"><div class="list" id="emp-list"></div></div>
+        <div class="card" id="emp-detail"><div class="empty"><svg width="34" height="34"><use href="#i-badge"/></svg><div>Pick an employee, or create one.</div></div></div>
+      </div>
+    </section>
+
+    <!-- ================= Tasks ================= -->
+    <section data-view="tasks" hidden>
+      <header>
+        <div><h1><svg width="24" height="24"><use href="#i-check"/></svg>Tasks</h1><p>Work you give employees, with codes like V-0012</p></div>
+        <div class="tools">
+          <select id="task-emp-filter" style="width:auto" aria-label="Employee"><option value="">All employees</option></select>
+          <select id="task-filter" style="width:auto" aria-label="Status"><option value="">All</option><option value="queued">Queued</option><option value="running">Running</option><option value="waiting_account">Waiting for account</option><option value="done">Done</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select>
+          <button class="icon-btn" data-refresh title="Refresh" aria-label="Refresh"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+      <form class="card form" id="task-form">
+        <h2><svg width="20" height="20"><use href="#i-plus"/></svg>Give a task</h2>
+        <div class="row"><label for="t-emp">Employee</label><select id="t-emp" class="emp-select"></select></div>
+        <div class="row"><label for="t-title">Title</label><input type="text" id="t-title" placeholder="Optional. Made from the request when empty."></div>
+        <div class="row"><label for="t-prompt">Request</label><textarea id="t-prompt" placeholder="Write three opening lines for the launch video"></textarea></div>
+        <div class="row"><span></span><div><button class="btn" type="submit"><svg width="16" height="16"><use href="#i-send"/></svg>Give task</button></div></div>
+      </form>
+      <div class="split">
+        <div class="card" style="padding:16px"><div class="list" id="task-list"></div><div id="task-more" hidden style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="task-more-btn">Load more</button></div></div>
+        <div class="card" id="task-detail"><div class="empty"><svg width="34" height="34"><use href="#i-check"/></svg><div>Pick a task to see the conversation.</div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form" class="form">
+  <h3 id="dlg-title"></h3><div id="dlg-body" class="sub" style="font-size:13px"></div>
+  <input type="text" id="dlg-input" hidden>
+  <div class="acts" style="justify-content:flex-end"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" id="dlg-ok" value="ok">OK</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/accounts.js"></script>
+<script>
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc = encodeURIComponent;
+const ico = (id, n = 14) => `<svg width="${n}" height="${n}"><use href="#i-${id}"/></svg>`;
+const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+const local = u => { const x = new URL(u, location.href); return /^\/v1\/assets\/[\w-]+\/content$/.test(x.pathname) ? esc(x.pathname + x.search) : "#"; };
+const JOB = {queued:["Queued","info"],running:["Running","info"],needs_review:["Needs review","warn"],succeeded:["Done","ok"],failed:["Failed","err"],cancelled:["Cancelled",""]};
+const TASK = {queued:["Queued","info"],running:["Running","info"],waiting_account:["Waiting for account","warn"],done:["Done","ok"],failed:["Failed","err"],cancelled:["Cancelled",""]};
+const GROUP = {ready:["Ready","ok"],busy:["Busy","info"],waiting:["Waiting","warn"],needs_user:["Needs you","err"],paused:["Paused","err"]};
+const CHAIN = {running:["Running","info"],waiting:["Waiting","warn"],completed:["Completed","ok"],stopped:["Stopped","warn"],cancelled:["Cancelled",""],needs_review:["Needs review","warn"]};
+const pill = (map, k, label) => { const [l, c] = map[k] || [label || k, ""]; return `<span class="pill ${c}">${esc(label || l)}</span>`; };
+const ago = iso => { if (!iso) return ""; const s = (Date.now() - new Date(typeof iso === "number" ? iso * 1000 : iso)) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s/60)} min ago` : s < 86400 ? `${Math.floor(s/3600)} h ago` : new Date(typeof iso === "number" ? iso * 1000 : iso).toLocaleDateString(); };
+const bytes = n => n >= 1e9 ? (n/1e9).toFixed(2) + " GB" : n >= 1e6 ? (n/1e6).toFixed(1) + " MB" : n >= 1e3 ? Math.round(n/1e3) + " KB" : (n || 0) + " B";
+const live = s => s === "queued" || s === "running";
+const store = {get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v))};
+
+async function api(path, opts = {}) {
+  const h = {...(opts.headers || {})};
+  if (opts.json !== undefined) { h["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); }
+  const r = await fetch(path, {...opts, headers: h});
+  const text = await r.text();
+  let data; try { data = text ? JSON.parse(text) : {}; } catch { data = {raw: text}; }
+  if (!r.ok) {
+    const e = new Error(data.detail || data.title || data.message || data.error?.message || (typeof data.error === "string" && data.error) || `HTTP ${r.status}`);
+    e.status = r.status; e.code = data.code; throw e;
+  }
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3600); }
+function notice(cls, html) { return `<div class="notice ${cls}">${ico("alert", 16)}<div>${html}</div></div>`; }
+async function guard(btn, fn, okMsg) {
+  if (btn) btn.disabled = true;
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
+  catch (e) { toast(e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+/** confirm / prompt dialog; resolves to input text, true, or null */
+function ask({title, body = "", ok = "OK", danger = false, input = null, placeholder = ""}) {
+  const d = $("#dlg"), inp = $("#dlg-input");
+  if (d.open) return Promise.resolve(null);
+  d.returnValue = "";
+  $("#dlg-title").textContent = title; $("#dlg-body").innerHTML = body;
+  $("#dlg-ok").textContent = ok; $("#dlg-ok").className = danger ? "btn danger" : "btn";
+  inp.hidden = input === null; inp.value = input ?? ""; inp.placeholder = placeholder;
+  d.showModal(); if (input !== null) inp.focus();
+  return new Promise(res => d.addEventListener("close", () => res(d.returnValue === "ok" ? (input === null ? true : inp.value) : null), {once: true}));
+}
+/** uploads files to /v1/references; returns [{reference_id, ...}] */
+async function uploadRefs(files, onProgress) {
+  const out = [];
+  for (const f of files) {
+    onProgress?.(f, "uploading");
+    const r = await api("/v1/references", {method: "POST", body: f, headers: {"Content-Type": f.type || "application/octet-stream", "X-File-Name": enc(f.name)}});
+    out.push(r); onProgress?.(f, "done");
+  }
+  return out;
+}
+function fileChips(el, files, onRemove) {
+  for (const img of el.querySelectorAll("img")) URL.revokeObjectURL(img.src);
+  el.innerHTML = files.map((f, i) => {
+    const thumb = f.type.startsWith("image/") ? `<img src="${URL.createObjectURL(f)}" alt="">` : `<span class="ph">${ico(f.type === "video/mp4" ? "video" : "file", 16)}</span>`;
+    return `<span class="chip">${thumb}<span>${esc(f.name)}<br><span class="sub">${bytes(f.size)}</span></span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">${ico("x")}</button></span>`;
+  }).join("");
+  el.onclick = e => { const b = e.target.closest("[data-rm]"); if (b) onRemove(+b.dataset.rm); };
+}
+function mediaTag(out, src, alt = "") {
+  if (!out) return "";
+  if (out.kind === "video" || (out.mime || "").startsWith("video/")) return `<video src="${src}" controls preload="metadata" playsinline></video>`;
+  if (out.kind === "image" || (out.mime || "").startsWith("image/")) return `<img src="${src}" alt="${esc(alt)}" loading="lazy">`;
+  return ico("file", 28);
+}
+const assetSrc = id => `/v1/assets/${enc(id)}/content`;
+
+/* ================= shared state ================= */
+let STATUS = null, ACCOUNTS = [], EMPLOYEES = [];
+const desktopOnly = 'Requires the native Muse4AI app; unavailable in this deployment.';
+
+function fillAccountSelects() {
+  const items = STATUS?.accounts.items || [];
+  $$(".acct-select").forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="auto">Automatic</option>` + items.map(i => `<option value="${esc(i.alias)}">${esc(i.alias)}</option>`).join("");
+    sel.value = [...sel.options].some(o => o.value === cur) ? cur : "auto";
+  });
+  const free = ACCOUNTS.filter(a => a.available);
+  $$(".free-acct-select").forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">No account yet</option>` + free.map(a => `<option value="${esc(a.alias)}">${esc(a.alias)}</option>`).join("");
+    sel.value = [...sel.options].some(o => o.value === cur) ? cur : "";
+  });
+}
+function fillEmployeeSelects() {
+  $$(".emp-select").forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = EMPLOYEES.length ? EMPLOYEES.map(e => `<option value="${esc(e.handle)}">${esc(e.name)} (@${esc(e.handle)})${e.has_account ? "" : " · no account"}</option>`).join("") : `<option value="">No employees yet</option>`;
+    if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  });
+  const f = $("#task-emp-filter"), cur = f.value;
+  f.innerHTML = `<option value="">All employees</option>` + EMPLOYEES.map(e => `<option value="${esc(e.handle)}">${esc(e.name)}</option>`).join("");
+  f.value = [...f.options].some(o => o.value === cur) ? cur : "";
+}
+
+/* ================= overview ================= */
+async function loadStatus() {
+  try {
+    const [s, a] = await Promise.all([api("/v1/status"), api("/v1/accounts").catch(() => ({accounts: []}))]);
+    STATUS = s; ACCOUNTS = a.accounts;
+    $("#ver").textContent = `v${s.version}`;
+    $("#conn-dot").className = "dot ok"; $("#conn-text").textContent = "Connected to Muse4AI";
+    const c = s.accounts;
+    $("#s-total").textContent = c.total; $("#s-ready").textContent = c.ready; $("#s-busy").textContent = c.busy;
+    $("#s-attn").textContent = c.waiting + c.needs_user + c.paused;
+    const byAlias = Object.fromEntries(ACCOUNTS.map(x => [x.alias, x]));
+    $("#acc-body").innerHTML = c.items.length ? c.items.map(i => rowAcc(i, byAlias[i.alias])).join("") : `<tr><td colspan="7" class="empty">No accounts yet. <a href="#accounts">Add a connection</a>.</td></tr>`;
+    const names = {image_from_text:"Image from text",image_edit:"Image edit",video_from_text:"Video from text",video_from_image:"Video from image",chat:"Chat","muse.video.extend":"Extend video"};
+    $("#caps").innerHTML = Object.entries(s.capabilities).filter(([k]) => names[k]).map(([k, v]) => `<span class="pill ${v ? "ok" : ""}">${names[k]}</span>`).join("");
+    fillAccountSelects();
+  } catch (e) {
+    $("#conn-dot").className = "dot err"; $("#conn-text").textContent = "Muse4AI unreachable";
+    $("#acc-body").innerHTML = `<tr><td colspan="7">${notice("err", `Can't reach Muse4AI: ${esc(e.message)}. Check that the app is running and its API is on.`)}</td></tr>`;
+  }
+}
+function rowAcc(i, staff) {
+  const q = i.quota || {}, x = i.execution || {};
+  const w = Math.max(0, Math.min(100, q.weekly_used_percent ?? 0));
+  const cls = w >= 90 ? "err" : w >= 70 ? "warn" : "";
+  const health = x.http_state === "healthy" ? "ok" : x.http_state === "down" ? "err" : x.http_state ? "warn" : "";
+  const emp = staff?.employee ? `<a href="#employees" data-goto-emp="${esc(staff.employee.handle || staff.employee.id)}">@${esc(staff.employee.handle || staff.employee.name)}</a>` : `<span class="sub">${staff?.available ? "Free" : "–"}</span>`;
+  return `<tr>
+    <td><b>${esc(i.alias)}</b><div class="sub">${esc(q.plan || "")}</div></td>
+    <td>${pill(GROUP, i.group)}${i.waiting_until ? `<div class="sub">until ${esc(new Date(i.waiting_until).toLocaleString())}</div>` : ""}</td>
+    <td><div class="bar" title="${w}% used"><i class="${cls}" style="width:${w}%"></i></div><div class="sub num">${w}% used · resets ${esc(q.weekly_resets_label || "–")}${q.stale ? " · stale" : ""}</div></td>
+    <td><span class="num">${esc(q.additional_remaining_label || "–")}</span><div class="sub">${esc(q.additional_expiry_label || "")}</div></td>
+    <td><span class="pill ${health}">${esc((x.active_path || "–").toUpperCase())}</span><div class="sub">mode ${esc(x.mode || "–")}${x.reason ? " · " + esc(x.reason) : ""}</div></td>
+    <td>${emp}${staff && staff.media_rotation === false ? `<div class="sub">no auto media</div>` : ""}</td>
+    <td class="num mono">${(x.running_http || 0) + (x.running_ui || 0)}/${x.max_concurrent ?? "–"}</td>
+  </tr>`;
+}
+$("#acc-body").onclick = e => { const a = e.target.closest("[data-goto-emp]"); if (a) { selEmp = a.dataset.gotoEmp; } };
+
+/* ================= create ================= */
+let kind = "video", refFiles = [];
+$$("[data-kind]").forEach(b => b.onclick = () => { kind = b.dataset.kind; $$("[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === b)); updateCount(); });
+let creating = false;
+function updateCount() {
+  const length = $("#prompt").value.trim().length;
+  $("#prompt-count").textContent = `${length.toLocaleString()} / 4,000`;
+  if (!creating) $("#submit span").textContent = `Create ${kind}`;
+  $("#submit").disabled = creating || length === 0 || length > 4000;
+}
+function setRefs(files) { refFiles = files; fileChips($("#ref-chips"), refFiles, i => setRefs(refFiles.filter((_, j) => j !== i))); updateCount(); }
+$("#ref-input").onchange = e => { setRefs(refFiles.concat([...e.target.files])); e.target.value = ""; };
+const drop = $("#ref-drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); setRefs(refFiles.concat([...e.dataTransfer.files])); };
+$("#prompt").oninput = updateCount;
+function createMsg(cls, html) { const m = $("#create-msg"); m.hidden = !html; m.innerHTML = html ? notice(cls, html) : ""; }
+
+$("#create-form").onsubmit = async e => {
+  e.preventDefault();
+  const prompt = $("#prompt").value.trim();
+  if (creating || !prompt || prompt.length > 4000) return;
+  if (refFiles.some(f => f.size > 20971520)) return createMsg("err", "A reference is over 20 MB. Use a smaller file.");
+  const label = $("#submit span"), account = $("#account").value, jobKind = kind, files = refFiles;
+  creating = true; updateCount(); createMsg();
+  try {
+    const body = {kind: jobKind, prompt, account, mode: files.length ? "reference" : "text"};
+    if (files.length) {
+      label.textContent = "Uploading…";
+      const refs = (await uploadRefs(files)).map(r => r.reference_id);
+      if (refs.length === 1) body.reference_id = refs[0];
+      else body.reference_ids = refs;
+    }
+    label.textContent = "Sending…";
+    await api("/v1/jobs", {method: "POST", headers: {"Idempotency-Key": rid()}, json: body});
+    if ($("#prompt").value.trim() === prompt) $("#prompt").value = "";
+    if (refFiles === files) setRefs([]);
+    toast(`${jobKind === "video" ? "Video" : "Image"} queued`);
+    if (page === "create") location.hash = "#jobs";
+  } catch (err) { createMsg("err", esc(err.message)); }
+  finally { creating = false; updateCount(); }
+};
+
+/* ================= jobs ================= */
+let jobs = [], jobCursor = null, jobTimer = null, jobsFilter = null, jobsLimit = 24;
+const chainIds = () => store.get("m4a.chains", []);
+async function loadJobs(append = false) {
+  const st = $("#job-filter").value;
+  if (st !== jobsFilter) { jobsFilter = st; jobsLimit = 24; jobCursor = null; }
+  if (append) jobsLimit += 24;
+  try {
+    const q = new URLSearchParams({limit: "24"}); if (st) q.set("status", st);
+    const list = [];
+    let next;
+    do {
+      const r = await api(`/v1/jobs?${q}`);
+      list.push(...r.jobs.filter(j => j.kind !== "chat"));
+      next = r.next_cursor;
+      if (next) q.set("cursor", next);
+    } while (next && list.length < jobsLimit);
+    if (st !== $("#job-filter").value) return;
+    jobs = list.slice(0, jobsLimit); jobCursor = next || list.length > jobsLimit;
+    renderJobs();
+  } catch (e) { $("#jobs").innerHTML = `<div style="grid-column:1/-1">${notice("err", `Couldn't load jobs: ${esc(e.message)}`)}</div>`; }
+  loadChains();
+}
+function renderJobs() {
+  const n = jobs.filter(j => live(j.status)).length;
+  const b = $("#nav-jobs"); b.hidden = !n; b.textContent = n;
+  $("#jobs-more").hidden = !jobCursor;
+  if (!jobs.length) {
+    $("#jobs").innerHTML = `<div class="empty" style="grid-column:1/-1">${ico("video", 34)}<div>No jobs yet.</div><a class="btn sm" href="#create" style="margin-top:12px">Create one</a></div>`;
+  } else {
+    const keep = new Map($$("#jobs .tile").map(el => [el.dataset.key, el]));
+    $("#jobs").replaceChildren(...jobs.flatMap(j => (j.outputs?.length ? j.outputs : [null]).map(out => {
+      const key = JSON.stringify([j.id, j.version, out?.asset_id, out?.available]);
+      return keep.get(key) || jobTile(j, out, key);
+    })));
+  }
+  clearTimeout(jobTimer); jobTimer = null;
+  if (n) jobTimer = setTimeout(() => { jobTimer = null; if (page === "jobs") { loadJobs(); loadStatus(); } }, 4000);
+}
+function jobTile(j, out, key) {
+  const el = document.createElement("article");
+  el.className = "tile"; el.dataset.key = key;
+  const src = out ? assetSrc(out.asset_id) : "";
+  const media = out && out.available !== false ? mediaTag(out, src, j.prompt) : live(j.status) ? `<div class="spin" aria-label="Working"></div>` : ico(j.kind === "image" ? "lib" : "video", 28);
+  const op = j.operation && j.operation !== "generate" ? `<span class="tag">${esc(j.operation)}${j.step ? " " + j.step : ""}</span>` : "";
+  el.innerHTML = `<div class="media">${media}</div>
+    <div class="body">
+      <div class="meta">${pill(JOB, j.status)}${op}<span class="sub">${esc(j.kind)} · ${esc(j.account || "auto")} · ${ago(j.created_at)}</span></div>
+      <p title="${esc(j.prompt)}">${esc(j.prompt || j.label || "")}</p>
+      ${j.error ? `<div class="sub" style="color:var(--err)">${esc(j.error.message || j.error.code)}</div>` : ""}
+      ${j.needs_human || j.status === "needs_review" ? `<div class="sub" style="color:var(--warn)">Muse may already have this job. Check your Muse history before resending.</div>` : ""}
+      ${(j.warnings || []).length ? `<div class="sub" style="color:var(--warn)">${esc(j.warnings.join(", "))}</div>` : ""}
+      ${out ? `<div class="sub mono">${out.width || "?"}×${out.height || "?"}${out.duration_ms ? " · " + (out.duration_ms / 1000).toFixed(0) + " s" : ""} · ${bytes(out.bytes)}${out.available === false ? " · removed" : ""}</div>` : ""}
+      <div class="acts">
+        ${out && out.available !== false ? `<a class="btn ghost sm" href="${src}" download="${esc(out.filename || "")}">${ico("down")}Download</a>
+          <button class="btn ghost sm" data-smb="${esc(out.asset_id)}" data-name="${esc(out.filename || "")}">${ico("folder")}<span>Save to SMB</span></button>` : ""}
+        ${live(j.status) ? `<button class="btn ghost sm" data-cancel="${esc(j.id)}">${ico("x")}Cancel</button>` : ""}
+        ${out && out.available !== false ? `<button class="btn ghost sm" data-trash="${esc(out.asset_id)}" title="Move file to trash" aria-label="Move file to trash">${ico("trash")}</button>` : ""}
+      </div>
+      ${out && out.kind === "video" && j.status === "succeeded" && out.available !== false ? `<details class="more"><summary class="btn ghost sm">${ico("extend")}Extend…</summary>
+        <form class="panel" data-extend="${esc(out.asset_id)}">
+          <div class="seg" role="group"><button type="button" data-xmode="auto" aria-pressed="true">Muse decides</button><button type="button" data-xmode="directive" aria-pressed="false">My direction</button></div>
+          <textarea name="directive" placeholder="What happens next, e.g. the cat jumps off and swims to shore" hidden style="min-height:64px"></textarea>
+          <div class="inline"><label class="sub">Steps <input type="number" name="times" min="1" max="6" value="1"></label><label class="sub">or until <input type="number" name="target" min="15" max="60" step="5" placeholder="s"> s</label></div>
+          <div class="sub">Each step continues the latest video in its Muse conversation (up to 6 steps, about 60 s). Each step uses quota.</div>
+          <button class="btn sm" type="submit">${ico("extend")}Start extending</button>
+        </form></details>` : ""}
+    </div>`;
+  return el;
+}
+$("#jobs").addEventListener("click", async e => {
+  const t = e.target;
+  const smb = t.closest("[data-smb]"), cancel = t.closest("[data-cancel]"), trash = t.closest("[data-trash]"), xm = t.closest("[data-xmode]");
+  if (smb) await saveSmb(smb, `/api/smb/${smb.dataset.smb}`, {filename: smb.dataset.name});
+  if (cancel) await guard(cancel, async () => { await api(`/v1/jobs/${enc(cancel.dataset.cancel)}/cancel`, {method: "POST"}); loadJobs(); }, "Cancel requested");
+  if (trash && await ask({title: "Move this file to the trash?", body: "It goes to the server's trash, like Library → Move to trash in the app.", ok: "Move to trash", danger: true}))
+    await guard(trash, async () => { await api(`/v1/assets/${enc(trash.dataset.trash)}`, {method: "DELETE"}); loadJobs(); }, "Moved to trash");
+  if (xm) {
+    const f = xm.closest("form");
+    f.querySelectorAll("[data-xmode]").forEach(b => b.setAttribute("aria-pressed", b === xm));
+    f.directive.hidden = xm.dataset.xmode !== "directive"; f.dataset.mode = xm.dataset.xmode;
+  }
+});
+$("#jobs").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-extend]"); if (!f) return;
+  e.preventDefault();
+  const mode = f.dataset.mode || "auto", body = {mode};
+  if (mode === "directive") { if (!f.directive.value.trim()) return toast("Write a direction first."); body.directive = f.directive.value.trim(); }
+  const target = f.elements.namedItem("target");
+  if (target.value) body.target_seconds = Number(target.value); else body.times = Number(f.times.value);
+  await guard(f.querySelector("[type=submit]"), async () => {
+    const r = await api(`/v1/assets/${enc(f.dataset.extend)}/extend`, {method: "POST", headers: {"Idempotency-Key": rid()}, json: body});
+    store.set("m4a.chains", [r.chain.id, ...chainIds().filter(x => x !== r.chain.id)].slice(0, 30));
+    loadJobs();
+  }, "Extend chain started");
+});
+async function loadChains() {
+  const ids = chainIds(); if (!ids.length) { $("#chains-card").hidden = true; return; }
+  const res = await Promise.all(ids.map(id => api(`/v1/extend-chains/${enc(id)}`).catch(e => e.status === 404 ? null : {id, error: e.message})));
+  const alive = res.filter(Boolean); store.set("m4a.chains", alive.map(c => c.id));
+  $("#chains-card").hidden = !alive.length;
+  $("#chains").innerHTML = alive.map(c => c.error ? `<tr><td class="mono">${esc(c.id.slice(0, 8))}</td><td colspan="5" class="sub">${esc(c.error)}</td></tr>` : `<tr>
+    <td class="mono">${esc(c.id.slice(0, 8))}<div class="sub">${esc(c.account || "")} · ${ago(c.created_at)}</div></td>
+    <td>${pill(CHAIN, c.status)}${c.stop_reason ? `<div class="sub">${esc(c.stop_reason)}</div>` : ""}</td>
+    <td class="num">${c.steps_done}/${c.max_steps}</td>
+    <td class="sub">${c.mode === "directive" ? esc(c.directive || "") : "Muse decides"}${c.plan?.target_seconds ? ` · to ${c.plan.target_seconds} s` : ""}</td>
+    <td>${c.latest_output ? `<a href="${assetSrc(c.latest_output.asset_id)}" download>${(c.latest_output.duration_ms / 1000 || 0).toFixed(0)} s video</a>` : "–"}</td>
+    <td class="acts">${["running", "waiting"].includes(c.status) ? `<button class="btn ghost sm" data-chain-cancel="${esc(c.id)}">${ico("x")}Stop</button>` : `<button class="btn ghost sm" data-chain-forget="${esc(c.id)}" title="Hide">${ico("x")}</button>`}</td></tr>`).join("");
+  if (alive.some(c => ["running", "waiting"].includes(c.status)) && !jobTimer) jobTimer = setTimeout(() => { jobTimer = null; if (page === "jobs") loadJobs(); }, 5000);
+}
+$("#chains").onclick = async e => {
+  const c = e.target.closest("[data-chain-cancel]"), f = e.target.closest("[data-chain-forget]");
+  if (c) await guard(c, async () => { await api(`/v1/extend-chains/${enc(c.dataset.chainCancel)}/cancel`, {method: "POST"}); loadChains(); }, "Chain stopped");
+  if (f) { store.set("m4a.chains", chainIds().filter(x => x !== f.dataset.chainForget)); loadChains(); }
+};
+$("#job-filter").onchange = () => loadJobs();
+$("#jobs-more-btn").onclick = () => loadJobs(true);
+
+async function saveSmb(btn, url, body) {
+  const label = btn.querySelector("span"); btn.disabled = true; if (label) label.textContent = "Saving…";
+  try { const r = await api(url, {method: "POST", json: body}); toast(`Saved to ${r.path}`); if (label) label.textContent = "Saved"; }
+  catch (err) { toast(`SMB save failed: ${err.message}`); btn.disabled = false; if (label) label.textContent = "Save to SMB"; }
+}
+
+/* ================= chat ================= */
+let chatConv = null, chatFiles = [], chatJobs = [], chatTimer = null;
+async function loadChat() {
+  try {
+    const q = new URLSearchParams({limit: "100"}), list = [];
+    let next;
+    do {
+      const r = await api(`/v1/jobs?${q}`);
+      list.push(...r.jobs.filter(j => j.kind === "chat"));
+      next = r.next_cursor;
+      if (next) q.set("cursor", next);
+    } while (next);
+    chatJobs = list.reverse();
+  } catch (e) { $("#chat-list").innerHTML = notice("err", esc(e.message)); return; }
+  const convs = new Map();
+  for (const j of chatJobs) { const k = j.conversation_id || "pending:" + j.id; if (!convs.has(k)) convs.set(k, []); convs.get(k).push(j); }
+  if (chatConv?.startsWith("pending:")) chatConv = chatJobs.find(j => j.id === chatConv.slice(8))?.conversation_id || chatConv;
+  const list = [...convs.entries()].sort((a, b) => new Date(b[1].at(-1).created_at) - new Date(a[1].at(-1).created_at));
+  $("#chat-list").innerHTML = list.length ? list.map(([k, js]) => `<button data-conv="${esc(k)}" aria-current="${k === chatConv}"><b>${esc(js[0].prompt)}</b><span class="sub">${js.length} message${js.length > 1 ? "s" : ""} · ${esc(js[0].account || "")} · ${ago(js.at(-1).created_at)}</span></button>`).join("") : `<div class="sub" style="padding:8px 12px">No conversations yet.</div>`;
+  renderThread(chatConv ? convs.get(chatConv) || [] : []);
+  clearTimeout(chatTimer);
+  if (chatJobs.some(j => live(j.status))) chatTimer = setTimeout(() => page === "chat" && loadChat(), 3000);
+}
+function renderThread(js) {
+  const t = $("#chat-thread");
+  $("#chat-title").textContent = js.length ? js[0].prompt.slice(0, 80) : "New conversation";
+  $("#chat-acct-note").hidden = !js.length; $("#chat-account").hidden = !!js.length;
+  if (!js.length) { t.innerHTML = `<div class="empty">Ask Muse anything. Attach documents (PDF, CSV, TXT, MD, JSON), images or an MP4.</div>`; return; }
+  t.innerHTML = js.map(j => {
+    const files = (j.outputs || []).filter(o => o.available !== false);
+    const answer = j.status === "succeeded" ? esc(j.result?.text || "(no text)") + (j.result?.text_truncated ? `\n\n<span class="sub">Answer was long; the full text is attached as a .md file.</span>` : "")
+      : live(j.status) ? `<span class="inline"><span class="spin sm"></span> Muse is thinking…</span>`
+      : `<span style="color:var(--err)">${esc(JOB[j.status]?.[0] || j.status)}${j.error ? ": " + esc(j.error.message || j.error.code) : ""}</span>`;
+    return `<div class="msg me">${esc(j.prompt)}<div class="sub">${ago(j.created_at)}</div></div>
+      <div class="msg ai">${answer}${files.length ? `<div class="acts" style="margin-top:8px">${files.map(o => `<a class="btn ghost sm" href="${assetSrc(o.asset_id)}" download="${esc(o.filename || "")}">${ico("down")}${esc(o.filename || o.kind)}</a>`).join("")}</div>` : ""}</div>`;
+  }).join("");
+  t.scrollTop = t.scrollHeight;
+}
+$("#chat-list").onclick = e => { const b = e.target.closest("[data-conv]"); if (!b) return; chatConv = b.dataset.conv; loadChat(); };
+$("#chat-new").onclick = () => { chatConv = null; loadChat(); $("#chat-prompt").focus(); };
+function setChatFiles(f) { chatFiles = f; fileChips($("#chat-chips"), chatFiles, i => setChatFiles(chatFiles.filter((_, j) => j !== i))); }
+$("#chat-files").onchange = e => { setChatFiles(chatFiles.concat([...e.target.files]).slice(0, 10)); e.target.value = ""; };
+$("#chat-prompt").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#chat-form").requestSubmit(); };
+$("#chat-form").onsubmit = async e => {
+  e.preventDefault();
+  const prompt = $("#chat-prompt").value.trim(); if (!prompt) return;
+  const btn = $("#chat-send"); if (btn.disabled) return;
+  if (chatConv?.startsWith("pending:")) return toast("Wait for this conversation to finish before sending again.");
+  btn.disabled = true;
+  try {
+    const destination = chatConv;
+    const body = destination ? {kind: "chat", prompt, conversation_id: destination} : {kind: "chat", prompt, account: $("#chat-account").value};
+    if (chatFiles.length) body.attachments = (await uploadRefs(chatFiles)).map(r => r.reference_id);
+    const r = await api("/v1/jobs", {method: "POST", headers: {"Idempotency-Key": rid()}, json: body});
+    const j = r.jobs?.[0]; if (chatConv === destination) chatConv = j?.conversation_id || (j ? "pending:" + j.id : destination);
+    $("#chat-prompt").value = ""; setChatFiles([]);
+    await loadChat();
+  } catch (err) { toast(err.code === "conversation_busy" ? "Muse is still answering in this conversation. Wait for it, then send." : err.message); }
+  finally { btn.disabled = false; }
+};
+
+/* ================= library ================= */
+let libFiles = [], libShown = 48;
+const libKind = f => f.mime.startsWith("video/") ? "video" : f.mime.startsWith("image/") ? "image" : "other";
+async function loadLibrary() {
+  try { const r = await api("/api/library"); libFiles = r.files; $("#lib-root").textContent = "Files from local and SMB storage, including Studio and Batches"; renderLibrary(); }
+  catch (e) { $("#lib").innerHTML = `<div style="grid-column:1/-1">${notice("err", esc(e.message))}</div>`; }
+}
+function renderLibrary() {
+  const k = $("#lib-filter").value, list = libFiles.filter(f => !k || libKind(f) === k);
+  $("#lib-more").hidden = list.length <= libShown;
+  $("#lib").innerHTML = list.length ? list.slice(0, libShown).map(f => {
+    const src = `/api/library/file?p=${enc(f.path)}`;
+    return `<article class="tile"><div class="media">${mediaTag({mime: f.mime}, src, f.name)}</div><div class="body">
+      <div class="meta"><span class="tag">${esc(f.folder)}</span><span class="sub">${ago(f.mtime)}</span></div>
+      <p class="mono" title="${esc(f.name)}" style="font-size:12px">${esc(f.name)}</p><div class="sub">${bytes(f.bytes)}</div>
+      <div class="acts"><a class="btn ghost sm" href="${src}&dl=1">${ico("down")}Download</a>${f.location === "local" ? `<button class="btn ghost sm" data-lib-smb="${esc(f.path)}">${ico("folder")}<span>Save to SMB</span></button>` : ""}</div></div></article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">${ico("lib", 34)}<div>No files yet.</div></div>`;
+}
+$("#lib").onclick = e => { const b = e.target.closest("[data-lib-smb]"); if (b) saveSmb(b, "/api/library/smb", {path: b.dataset.libSmb}); };
+$("#lib-filter").onchange = () => { libShown = 48; renderLibrary(); };
+$("#lib-more-btn").onclick = () => { libShown += 48; renderLibrary(); };
+
+/* ================= employees ================= */
+let selEmp = null, empTab = "profile", empFile = null;
+async function loadEmployees() {
+  try { EMPLOYEES = (await api("/v1/employees")).employees; }
+  catch (e) { $("#emp-list").innerHTML = notice("err", esc(e.message)); return; }
+  fillEmployeeSelects(); fillAccountSelects();
+  $("#emp-list").innerHTML = EMPLOYEES.length ? EMPLOYEES.map(e => `<button data-emp="${esc(e.handle)}" aria-current="${e.handle === selEmp}">
+      <b>${esc(e.name)}</b><span class="sub">@${esc(e.handle)} · ${esc(e.label || e.status)}${e.account ? " · " + esc(e.account) : ""}</span></button>`).join("")
+    : `<div class="sub" style="padding:8px 12px">No employees yet. Give one a free account to start.</div>`;
+  if (selEmp) loadEmpDetail();
+}
+$("#emp-list").onclick = e => { const b = e.target.closest("[data-emp]"); if (!b) return; selEmp = b.dataset.emp; empTab = "profile"; empFile = null; loadEmployees(); };
+$("#emp-new-btn").onclick = () => { $("#emp-new").hidden = false; fillAccountSelects(); $("#en-name").focus(); };
+$("#emp-new-cancel").onclick = () => { $("#emp-new").hidden = true; };
+$("#emp-new").onsubmit = async e => {
+  e.preventDefault();
+  const body = {name: $("#en-name").value.trim(), swap_mode: $("#en-swap").value, auto_swap: $("#en-auto").checked};
+  if (!body.name) return toast("Give the employee a name.");
+  if ($("#en-handle").value.trim()) body.handle = $("#en-handle").value.trim();
+  if ($("#en-desc").value.trim()) body.description = $("#en-desc").value.trim();
+  if ($("#en-account").value) body.account = $("#en-account").value;
+  await guard(e.submitter, async () => {
+    const r = await api("/v1/employees", {method: "POST", json: body});
+    selEmp = r.employee.handle; $("#emp-new").hidden = true; e.target.reset(); await loadStatus(); await loadEmployees();
+  }, "Employee created");
+};
+$("#emp-import").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  await guard(null, async () => {
+    const r = await api(`/v1/employees/import?name=${enc(f.name.replace(/\.zip$/i, ""))}`, {method: "POST", body: f, headers: {"Content-Type": "application/zip"}});
+    selEmp = r.employee.handle; await loadEmployees();
+  }, "Employee imported. Give it an account to start working.");
+};
+async function loadEmpDetail() {
+  const box = $("#emp-detail");
+  const selected = selEmp;
+  let e; try { e = (await api(`/v1/employees/${enc(selected)}`)).employee; } catch (err) { if (selected === selEmp) box.innerHTML = notice("err", esc(err.message)); return; }
+  if (selected !== selEmp) return;
+  const free = ACCOUNTS.filter(a => a.available);
+  box.innerHTML = `<h2>${esc(e.name)} <span class="sub" style="font-weight:400">@${esc(e.handle)}</span><span class="tools">${pill({ready:["Ready","ok"],working:["Working","info"],needs_account:["Needs account","warn"],swapping:["Changing account","info"]}, e.status, e.label)}</span></h2>
+    ${e.description ? `<p style="margin:-6px 0 12px;color:var(--muted)">${esc(e.description)}</p>` : ""}
+    ${e.account_trouble ? notice("warn", esc(e.account_trouble)) : ""}
+    ${e.backup_error ? notice("err", "Backup problem: " + esc(e.backup_error.message || JSON.stringify(e.backup_error))) : ""}
+    ${e.progress ? notice("info", `${esc(e.progress.kind)} in progress${e.progress.total ? ` · ${e.progress.done}/${e.progress.total}` : ""}`) : ""}
+    <div class="acts" style="margin-top:12px">
+      <a class="btn sm" href="#tasks" data-task-for="${esc(e.handle)}">${ico("send")}Give task</a>
+      <button class="btn ghost sm" data-emp-act="sync">${ico("refresh")}Back up now</button>
+      <button class="btn ghost sm" data-emp-act="export">${ico("down")}Export ZIP</button>
+      <button class="btn danger sm" data-emp-act="delete">${ico("trash")}Delete</button>
+    </div>
+    <div class="tabs" role="tablist">${[["profile","Profile"],["account","Account"],["files",`Files${e.files ? ` (${e.files})` : ""}`],["backups","Backups"],["skills",`Skills${e.skills?.length ? ` (${e.skills.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === empTab}">${l}</button>`).join("")}</div>
+    <div id="emp-tab"></div>`;
+  box.dataset.handle = e.handle; box._emp = e;
+  renderEmpTab(e, free);
+}
+async function renderEmpTab(e, free) {
+  const t = $("#emp-tab");
+  if (empTab === "profile") {
+    t.innerHTML = `<form class="form" id="emp-edit">
+      <div class="row"><label>Name</label><input type="text" name="name" value="${esc(e.name)}"></div>
+      <div class="row"><label>Handle</label><input type="text" name="handle" value="${esc(e.handle)}"></div>
+      <div class="row"><label>Job</label><textarea name="description" style="min-height:70px">${esc(e.description || "")}</textarea></div>
+      <div class="row"><span class="lbl">When moving</span><div class="inline"><select name="swap_mode" style="width:auto"><option value="merge" ${e.swap_mode === "merge" ? "selected" : ""}>Merge</option><option value="clean" ${e.swap_mode === "clean" ? "selected" : ""}>Clean</option></select>
+        <label class="check"><input type="checkbox" name="auto_swap" ${e.auto_swap ? "checked" : ""}> Take a free account by itself if this one is lost</label></div></div>
+      <div class="row"><span></span><div><button class="btn sm" type="submit">Save changes</button></div></div></form>
+      <h3>Stats</h3><dl class="kv"><dt>Open tasks</dt><dd class="num">${e.open_tasks ?? 0} (${e.running_tasks ?? 0} running)</dd><dt>Current task</dt><dd>${e.current_task ? `${esc(e.current_task.id)} · ${esc(e.current_task.title)}` : "–"}</dd>
+      <dt>Profile size</dt><dd>${e.files ?? 0} files · ${bytes(e.bytes)}</dd><dt>Last backup</dt><dd>${e.last_backup_at ? new Date(e.last_backup_at).toLocaleString() : "never"}</dd><dt>Created</dt><dd>${e.created_at ? new Date(e.created_at).toLocaleString() : "–"}</dd></dl>`;
+  } else if (empTab === "account") {
+    let swaps = []; try { swaps = (await api(`/v1/employees/${enc(e.handle)}/swaps`)).swaps; } catch {}
+    t.innerHTML = `<dl class="kv"><dt>Account</dt><dd>${e.account ? esc(e.account) : "<i>none</i>"}</dd>${e.suggested_account ? `<dt>Suggested</dt><dd>${esc(e.suggested_account.alias || e.suggested_account)}</dd>` : ""}</dl>
+      <form class="panel" id="emp-move"><b>${e.has_account ? "Move to another account" : "Give an account"}</b>
+        ${free.length ? `<div class="inline"><select name="account" style="width:auto">${free.map(a => `<option value="${esc(a.alias)}">${esc(a.alias)}</option>`).join("")}</select>
+        <select name="mode" style="width:auto"><option value="">Mode: employee default (${esc(e.swap_mode)})</option><option value="merge">Merge</option><option value="clean">Clean</option></select>
+        <button class="btn sm" type="submit">${e.has_account ? "Move" : "Give account"}</button></div>
+        <div class="sub">Copies the profile in 7 steps (back up, read, plan, write, read back, attach, record). If any step fails, the employee stays where it was.</div>` : `<div class="sub">No free, ready account. Free one up, or <a href="#accounts">add a connection</a>.</div>`}
+      </form>
+      ${e.has_account ? `<div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-emp-act="unassign">${ico("x")}Take the account away</button></div>` : ""}
+      <h3>Account changes</h3>
+      ${swaps.length ? `<table class="resp"><thead><tr><th>When</th><th>From → to</th><th>Status</th><th>Files</th><th></th></tr></thead><tbody>${swaps.map((s, i) => `<tr>
+        <td class="sub">${s.started_at ? new Date(s.started_at).toLocaleString() : ""}<div>${esc(s.reason_label || s.reason)}</div></td>
+        <td>${esc(s.from_account || "–")} → ${esc(s.to_account || "–")}<div class="sub">${esc(s.mode)}</div></td>
+        <td><span class="pill ${/fail|stop/.test(s.status) ? "err" : /done|complete|ok/.test(s.status) ? "ok" : "info"}">${esc(s.label || s.status)}</span>${s.step_label ? `<div class="sub">${esc(s.step_label)}</div>` : ""}${s.error ? `<div class="sub" style="color:var(--err)">${esc(s.error.message || s.error)}</div>` : ""}${s.undone_at ? `<div class="sub">undone</div>` : ""}</td>
+        <td class="sub num">${s.files_written} written · ${s.files_deleted} deleted · ${s.files_kept} kept</td>
+        <td class="acts">${/fail|stop/.test(s.status) ? `<button class="btn ghost sm" data-swap-retry="${esc(s.id)}">Retry</button>` : ""}${i === 0 && !s.undone_at && /done|complete/.test(s.status) ? `<button class="btn ghost sm" data-swap-undo="${esc(s.id)}">Undo</button>` : ""}</td></tr>`).join("")}</tbody></table>` : `<div class="sub">No account changes yet.</div>`}`;
+  } else if (empTab === "files") {
+    let files = []; try { files = (await api(`/v1/employees/${enc(e.handle)}/files`)).files; } catch (err) { t.innerHTML = notice("err", esc(err.message)); return; }
+    const groups = [...new Set(files.map(f => f.group || "other"))];
+    t.innerHTML = files.length ? `<div class="split" style="grid-template-columns:260px 1fr;gap:16px"><div class="files">${groups.map(g => {
+        const fs = files.filter(f => (f.group || "other") === g); if (!fs.length) return "";
+        return `<div class="sub" style="padding:8px 10px 2px;text-transform:capitalize">${esc(g)}</div>` + fs.map(f => `<button data-file="${esc(f.path)}" data-editable="${f.editable}" aria-current="${f.path === empFile}">${ico("file")}${esc(f.path)}<span class="sub">${bytes(f.bytes)}</span></button>`).join("");
+      }).join("")}</div><div id="file-pane"><div class="empty">Pick a file to read or edit it.</div></div></div>` : `<div class="sub">No backed-up files yet. Use “Back up now”.</div>`;
+    if (empFile) openEmpFile(e.handle, empFile, files.find(f => f.path === empFile)?.editable);
+  } else if (empTab === "backups") {
+    let snaps = []; try { snaps = (await api(`/v1/employees/${enc(e.handle)}/snapshots`)).snapshots; } catch (err) { t.innerHTML = notice("err", esc(err.message)); return; }
+    t.innerHTML = snaps.length ? `<table class="resp"><thead><tr><th>When</th><th>Why</th><th>Account</th><th>Size</th><th></th></tr></thead><tbody>${snaps.map(s => `<tr>
+      <td>${s.created_at ? new Date(s.created_at).toLocaleString() : ""}</td><td class="sub">${esc(s.reason)}</td><td>${esc(s.account || "–")}</td><td class="sub num">${s.files} files · ${bytes(s.bytes)}</td>
+      <td class="acts"><button class="btn ghost sm" data-snap-restore="${esc(s.id)}">Restore</button><button class="btn ghost sm" data-snap-export="${esc(s.id)}" title="Export this backup as ZIP">${ico("down")}</button></td></tr>`).join("")}</tbody></table>
+      <div class="sub" style="margin-top:8px">The 30 latest backups are kept. Restoring backs up the current state first, so you can undo it.</div>` : `<div class="sub">No backups yet.</div>`;
+  } else if (empTab === "skills") {
+    const sk = e.skills || [], skipped = e.skipped_files || [];
+    t.innerHTML = (sk.length ? `<table class="resp"><thead><tr><th>Skill</th><th>What it does</th><th>Files</th></tr></thead><tbody>${sk.map(s => `<tr><td><b>${esc(s.name)}</b><div class="sub mono">${esc(s.path || s.dir || "")}</div></td><td class="sub">${esc(s.description || "")}</td><td class="num">${Array.isArray(s.files) ? s.files.length : s.files ?? ""}</td></tr>`).join("")}</tbody></table>` : `<div class="sub">No skills yet.</div>`)
+      + `<p class="sub">Creating or editing skills: ${desktopOnly}</p>`
+      + (skipped.length ? `<h3>Left out of backups</h3><ul class="sub">${skipped.map(s => `<li><span class="mono">${esc(s.path)}</span>: ${esc(s.reason)}</li>`).join("")}</ul>` : "");
+  }
+}
+async function openEmpFile(handle, path) {
+  empFile = path;
+  $$("#emp-tab [data-file]").forEach(b => b.setAttribute("aria-current", b.dataset.file === path));
+  const pane = $("#file-pane"); pane.innerHTML = `<div class="spin"></div>`;
+  try {
+    const r = await fetch(`/v1/employees/${enc(handle)}/files/${path.split("/").map(enc).join("/")}`);
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+    const data = await r.arrayBuffer();
+    if (empFile !== path || $("#emp-detail").dataset.handle !== handle || !pane.isConnected) return;
+    let text;
+    try { text = new TextDecoder("utf-8", {fatal:true}).decode(data); if (text.includes("\0")) throw new Error(); }
+    catch { pane.innerHTML = `<a class="btn ghost sm" href="${esc(r.url)}" download="${esc(path.split("/").at(-1))}">Download binary file</a>`; return; }
+    pane.innerHTML = `<div class="meta" style="margin-bottom:8px"><b class="mono">${esc(path)}</b><span class="tag">Read only</span></div>
+      <textarea class="code" aria-label="Profile file contents" readonly>${esc(text)}</textarea>
+      <p class="sub">Editing profile files: ${desktopOnly}</p>`;
+  } catch (err) { pane.innerHTML = notice("err", esc(err.message)); }
+}
+$("#emp-detail").addEventListener("click", async ev => {
+  const box = $("#emp-detail"), h = box.dataset.handle, e = box._emp, t = ev.target;
+  const tab = t.closest("[data-tab]"), act = t.closest("[data-emp-act]"), file = t.closest("[data-file]");
+  const sr = t.closest("[data-swap-retry]"), su = t.closest("[data-swap-undo]"), rs = t.closest("[data-snap-restore]"), se = t.closest("[data-snap-export]"), give = t.closest("[data-task-for]");
+  if (tab) { empTab = tab.dataset.tab; empFile = null; loadEmpDetail(); }
+  if (file) openEmpFile(h, file.dataset.file, file.dataset.editable === "true");
+  if (give) { taskFor = give.dataset.taskFor; }
+  if (sr) await guard(sr, async () => { await api(`/v1/employees/${enc(h)}/swaps/${enc(sr.dataset.swapRetry)}/retry`, {method: "POST"}); loadEmpDetail(); }, "Retrying the account change");
+  if (su && await ask({title: "Undo the latest account change?", body: "The employee goes back to the account it had before.", ok: "Undo"}))
+    await guard(su, async () => { await api(`/v1/employees/${enc(h)}/swaps/${enc(su.dataset.swapUndo)}/undo`, {method: "POST"}); await loadStatus(); loadEmployees(); }, "Undo started");
+  if (rs && await ask({title: "Restore this backup?", body: "It is written back to the employee's account. The current state is backed up first.", ok: "Restore"}))
+    await guard(rs, async () => { await api(`/v1/employees/${enc(h)}/snapshots/${enc(rs.dataset.snapRestore)}/restore`, {method: "POST"}); loadEmpDetail(); }, "Backup restored");
+  if (se) window.location.assign(`/v1/employees/${enc(h)}/export?snapshot=${enc(se.dataset.snapExport)}`);
+  if (!act) return;
+  const a = act.dataset.empAct;
+  if (a === "sync") await guard(act, async () => { const r = await api(`/v1/employees/${enc(h)}/sync`, {method: "POST"}); toast(r.changed ? `Backed up: ${r.changed_files} changed file${r.changed_files === 1 ? "" : "s"}` : "Backed up: nothing changed"); loadEmpDetail(); });
+  if (a === "export") window.location.assign(`/v1/employees/${enc(h)}/export`);
+  if (a === "unassign" && await ask({title: `Take ${e.account} away from ${e.name}?`, body: "The account becomes free. The employee keeps its profile and can be given another account later.", ok: "Take away", danger: true}))
+    await guard(act, async () => { await api(`/v1/employees/${enc(h)}/account`, {method: "DELETE"}); await loadStatus(); loadEmployees(); }, "Account taken away");
+  if (a === "delete") {
+    const name = await ask({title: `Delete ${e.name}?`, body: `Its tasks end and its backups are removed. Type <b>${esc(e.name)}</b> to confirm.`, ok: "Delete", danger: true, input: "", placeholder: e.name});
+    if (name === null) return;
+    if (name !== e.name) return toast("The name didn't match. Nothing was deleted.");
+    await guard(act, async () => { await api(`/v1/employees/${enc(h)}?confirm_name=${enc(name)}`, {method: "DELETE"}); selEmp = null; $("#emp-detail").innerHTML = `<div class="empty">Employee deleted.</div>`; await loadStatus(); loadEmployees(); }, "Employee deleted");
+  }
+});
+$("#emp-detail").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target, h = $("#emp-detail").dataset.handle;
+  if (f.id === "emp-edit") await guard(ev.submitter, async () => {
+    const r = await api(`/v1/employees/${enc(h)}`, {method: "PATCH", json: {name: f.name.value.trim(), handle: f.handle.value.trim(), description: f.description.value.trim(), swap_mode: f.swap_mode.value, auto_swap: f.auto_swap.checked}});
+    selEmp = r.employee.handle; loadEmployees();
+  }, "Saved");
+  if (f.id === "emp-move") await guard(ev.submitter, async () => {
+    const body = {account: f.account.value}; if (f.mode.value) body.mode = f.mode.value;
+    await api(`/v1/employees/${enc(h)}/account`, {method: "POST", json: body}); await loadStatus(); loadEmployees();
+  }, "Account change started");
+});
+
+/* ================= tasks ================= */
+let selTask = null, tasks = [], taskBefore = null, taskTimer = null, taskFor = null;
+async function loadTasks(append = false) {
+  if (!EMPLOYEES.length) await loadEmployees();
+  if (taskFor) { $("#t-emp").value = taskFor; taskFor = null; $("#t-prompt").focus(); }
+  const q = new URLSearchParams({limit: "30"});
+  if ($("#task-filter").value) q.set("status", $("#task-filter").value);
+  if ($("#task-emp-filter").value) q.set("employee", $("#task-emp-filter").value);
+  if (append && taskBefore) q.set("before", taskBefore);
+  try { const r = await api(`/v1/tasks?${q}`); tasks = append ? tasks.concat(r.tasks) : r.tasks; taskBefore = r.next_before; }
+  catch (e) { $("#task-list").innerHTML = notice("err", esc(e.message)); return; }
+  $("#task-more").hidden = !taskBefore;
+  const n = tasks.filter(t => live(t.status)).length; $("#nav-tasks").hidden = !n; $("#nav-tasks").textContent = n;
+  $("#task-list").innerHTML = tasks.length ? tasks.map(t => `<button data-task="${esc(t.id)}" aria-current="${t.id === selTask}">
+      <span class="meta"><span class="mono">${esc(t.id)}</span>${pill(TASK, t.status, t.label)}</span><b>${esc(t.title)}</b>
+      <span class="sub">@${esc(t.employee?.handle || "")} · ${t.turn_count} message${t.turn_count === 1 ? "" : "s"} · ${ago(t.updated_at || t.created_at)}</span></button>`).join("")
+    : `<div class="sub" style="padding:8px 12px">${EMPLOYEES.length ? "No tasks yet." : "Create an employee first, then give it tasks."}</div>`;
+  if (selTask) loadTaskDetail();
+  clearTimeout(taskTimer);
+  if (n) taskTimer = setTimeout(() => page === "tasks" && loadTasks(), 4000);
+}
+$("#task-list").onclick = e => { const b = e.target.closest("[data-task]"); if (!b || b.dataset.task === selTask) return; selTask = b.dataset.task; $("#task-detail").textContent = "Loading task…"; $$("#task-list [data-task]").forEach(x => x.setAttribute("aria-current", x === b)); loadTaskDetail(); };
+$("#task-filter").onchange = $("#task-emp-filter").onchange = () => loadTasks();
+$("#task-more-btn").onclick = () => loadTasks(true);
+$("#task-form").onsubmit = async e => {
+  e.preventDefault();
+  const prompt = $("#t-prompt").value.trim(), employee = $("#t-emp").value;
+  if (!employee) return toast("Create an employee first.");
+  if (!prompt) return toast("Write the request first.");
+  const body = {employee, prompt, request_id: rid()}; if ($("#t-title").value.trim()) body.title = $("#t-title").value.trim();
+  await guard(e.submitter, async () => {
+    const r = await api("/v1/tasks", {method: "POST", json: body});
+    selTask = r.task.id; $("#t-prompt").value = ""; $("#t-title").value = ""; loadTasks();
+  }, "Task given");
+};
+const answerText = a => a == null ? "" : typeof a === "string" ? a : a.text ?? JSON.stringify(a, null, 2);
+async function loadTaskDetail() {
+  const box = $("#task-detail");
+  const selected = selTask;
+  let t; try { t = (await api(`/v1/tasks/${enc(selected)}`)).task; } catch (e) { if (selected === selTask) box.innerHTML = notice("err", esc(e.message)); return; }
+  if (selected !== selTask) return;
+  if (box.dataset.task === selected && box.dataset.version === String(t.version) && box.querySelector("h2")) {
+    const files = [...(t.turns || []).flatMap(u => u.files || []), ...(t.result?.files || [])];
+    for (const a of box.querySelectorAll("[data-attachment]")) {
+      const file = files.find(f => f.asset_id === a.dataset.attachment && f.download_url);
+      if (file) a.href = new URL(file.download_url).pathname + new URL(file.download_url).search;
+    }
+    return;
+  }
+  box.dataset.task = selected; box.dataset.version = t.version;
+  const acts = t.actions || [];
+  const fileLinks = fs => (fs || []).map(f => f.download_url ? `<a class="btn ghost sm" data-attachment="${esc(f.asset_id)}" href="${local(f.download_url)}" download="${esc(f.name)}">${ico("down")}${esc(f.name)}</a>` : `<span class="tag">${esc(f.name)} (gone)</span>`).join("");
+  box.innerHTML = `<h2><span class="mono">${esc(t.id)}</span> ${esc(t.title)}<span class="tools">${pill(TASK, t.status, t.label)}</span></h2>
+    <div class="sub" style="margin:-8px 0 14px">@${esc(t.employee?.handle || "")}${t.account ? " · " + esc(t.account) : ""}${t.given_by ? " · given by " + esc(t.given_by) : ""} · ${t.created_at ? new Date(t.created_at).toLocaleString() : ""}</div>
+    ${t.note ? notice("info", esc(t.note)) : ""}${t.error ? notice("err", esc(t.error.message || JSON.stringify(t.error))) : ""}
+    <div style="display:grid;gap:12px;margin-top:12px">${(t.turns || []).map(u => `<div class="turn">
+      <div class="meta"><span class="tag">#${u.no}</span>${pill(TASK, u.status === "succeeded" ? "done" : u.status)}${u.new_conversation ? `<span class="tag">new conversation</span>` : ""}<span class="sub">${u.account ? esc(u.account) + " · " : ""}${ago(u.started_at || u.created_at)}</span></div>
+      <div class="q">${esc(u.message)}</div>
+      ${u.answer != null ? `<div class="a">${esc(answerText(u.answer))}</div>` : live(u.status) ? `<div class="inline sub"><span class="spin sm"></span>Working on it…</div>` : ""}
+      ${u.error ? `<div class="sub" style="color:var(--err)">${esc(u.error)}</div>` : ""}
+      ${u.files?.length ? `<div class="acts">${fileLinks(u.files)}</div>` : ""}</div>`).join("")}</div>
+    ${t.result?.files?.length && !(t.turns || []).some(u => u.files?.length) ? `<div class="acts" style="margin-top:10px">${fileLinks(t.result.files)}</div>` : ""}
+    ${acts.includes("reply") ? `<form class="composer" id="task-reply"><textarea name="message" placeholder="Follow-up for @${esc(t.employee?.handle || "")}…" style="min-height:70px"></textarea><div><button class="btn sm" type="submit">${ico("send")}Send follow-up</button></div></form>` : ""}
+    <div class="acts" style="margin-top:12px">${acts.includes("rerun") ? `<button class="btn ghost sm" data-task-act="rerun">${ico("refresh")}Run again</button>` : ""}${acts.includes("cancel") ? `<button class="btn ghost sm" data-task-act="cancel">${ico("x")}Cancel</button>` : ""}</div>
+    ${t.events?.length ? `<details style="margin-top:14px"><summary class="sub" style="cursor:pointer">History (${t.events.length})</summary><ul class="sub">${t.events.map(v => `<li>${v.at ? new Date(v.at).toLocaleString() : ""} · ${esc(v.text || v.kind)}</li>`).join("")}</ul></details>` : ""}`;
+}
+$("#task-detail").addEventListener("click", async e => {
+  const b = e.target.closest("[data-task-act]"); if (!b) return;
+  const id = e.currentTarget.dataset.task; if (id !== selTask) return;
+  await guard(b, async () => { await api(`/v1/tasks/${enc(id)}/${b.dataset.taskAct}`, {method: "POST"}); loadTasks(); }, b.dataset.taskAct === "cancel" ? "Task cancelled" : "Sent again");
+});
+$("#task-detail").addEventListener("submit", async e => {
+  e.preventDefault(); const m = e.target.message.value.trim(); if (!m) return;
+  const id = e.currentTarget.dataset.task; if (id !== selTask) return;
+  await guard(e.submitter, async () => { await api(`/v1/tasks/${enc(id)}/messages`, {method: "POST", json: {message: m}}); loadTasks(); }, "Follow-up sent");
+});
+
+/* ================= routing ================= */
+let page = "overview";
+const LOADERS = {overview: loadStatus, accounts: () => window.loadAccountDashboard(), settings: () => window.loadAccountDashboard(), create: loadStatus, jobs: loadJobs, chat: loadChat, library: loadLibrary, employees: async () => { await loadStatus(); await loadEmployees(); }, tasks: loadTasks};
+function route() {
+  const p = location.hash.slice(1) || "overview";
+  page = Object.hasOwn(LOADERS, p) ? p : "overview";
+  $$("[data-view]").forEach(s => s.hidden = s.dataset.view !== page);
+  $$("nav [data-page]").forEach(a => a.dataset.page === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  LOADERS[page]();
+}
+$$("[data-refresh]").forEach(b => b.onclick = () => { loadStatus(); LOADERS[page](); });
+addEventListener("hashchange", route);
+route(); if (page !== "overview") loadStatus(); updateCount();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

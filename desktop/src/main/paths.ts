@@ -2,6 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { BRAND } from "../shared/brand";
 
+export const DASHBOARD_SMB = "/mnt/smb/tmp/Muse4AI";
+
+export function dashboardSmbMounted(): boolean {
+  try {
+    const type = fs.statfsSync(DASHBOARD_SMB).type >>> 0;
+    return type === 0xff534d42 || type === 0xfe534d42;
+  } catch {
+    return false;
+  }
+}
+
 // Data locations (spec §4.5, R22: the installer never touches these).
 export interface AppPaths {
   roaming: string; // %APPDATA%\MuseStudio

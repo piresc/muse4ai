@@ -146,6 +146,22 @@ export class ExtraPages {
 
   constructor(private host: ExtraPagesHost) {}
 
+  dashboardLoginPage(accountId: string) {
+    const state = this.byAccount.get(accountId);
+    if (!state) return;
+    const popup = [...state.popups].reverse().find(w => !w.isDestroyed() && w.isVisible());
+    if (popup) {
+      const { width, height } = popup.getContentBounds();
+      return { contents: popup.webContents, width, height };
+    }
+    const view = state.state.active === null ? undefined : state.tabs.get(state.state.active)?.view;
+    if (view && !view.webContents.isDestroyed() && view.getVisible()) {
+      const { width, height } = view.getBounds();
+      return { contents: view.webContents, width, height };
+    }
+    return undefined;
+  }
+
   private extras(accountId: string): Extras {
     let x = this.byAccount.get(accountId);
     if (!x) this.byAccount.set(accountId, (x = { popups: new Set(), win: null, tabs: new Map(), state: EMPTY_TABS, stripReady: false, lastBounds: null, icons: new Map() }));

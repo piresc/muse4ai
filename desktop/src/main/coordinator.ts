@@ -2489,7 +2489,7 @@ export class Coordinator {
   }
 
   private async runLogin(id: string, lease: Lease, progress: LoginProgress, vibesAsked = false): Promise<void> {
-    const owned = () => this.leases.get(id) === lease && !!this.repo.getAccount(id);
+    const owned = () => this.leases.get(id) === lease && !!this.repo.getAccount(id) && !progress.steps.some(s => s.state === "cancelled");
     try {
       for (const step of progress.steps) {
         if (!owned() || progress.done) break;
@@ -2547,10 +2547,20 @@ export class Coordinator {
     }
     this.setAccount(id, { state: "logging_in", stateUntil: null });
     const r = await this.waitLogin(id, "muse");
-    if (!owned()) return "cancelled";
+    if (!owned()) {
+      if (this.repo.getAccount(id)?.state === "logging_in") {
+        this.setAccount(id, { state: prev === "logging_in" ? "needs_login" : prev }, { silent: true });
+      }
+      return "cancelled";
+    }
     if (r === "ok") {
       const caps = await this.d.adapterFor(id).probeCapabilities().catch(() => ({}));
-      if (!owned()) return "cancelled";
+      if (!owned()) {
+        if (this.repo.getAccount(id)?.state === "logging_in") {
+          this.setAccount(id, { state: prev === "logging_in" ? "needs_login" : prev }, { silent: true });
+        }
+        return "cancelled";
+      }
       this.setAccount(id, { state: "ready", stateNote: null, capabilities: caps, failTimes: [] });
       return "done";
     }
@@ -2619,7 +2629,7 @@ export class Coordinator {
   /** Huỷ the whole plan: the waiting step resolves false; finished steps stay. */
   cancelLogin(id: string): void {
     const p = this.loginProgress.get(id);
-    if (p) for (const s of p.steps) if (s.state === "pending") s.state = "cancelled";
+    if (p) for (const s of p.steps) if (s.state === "pending" || s.state === "active") s.state = "cancelled";
     this.d.ui.cancelLogin?.(id, p?.active ?? undefined);
   }
 

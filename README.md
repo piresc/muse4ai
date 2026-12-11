@@ -26,6 +26,10 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 
 > Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
 
+## Web dashboard and Docker
+
+This fork adds a single-container web dashboard powered by the original Muse4AI engine. See the [Docker and Tailscale setup guide](web-dashboard/README.md). The original desktop documentation follows.
+
 ## One task, start to finish
 
 <img src="docs/assets/2.0/demo-assign-task.en.gif" alt="Four real screenshots of Muse4AI: the team, assigning a task to Scriptwriter, the task list with codes, the answer inside the task" width="100%" />

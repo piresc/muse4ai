@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
+import { DASHBOARD_SMB, dashboardSmbMounted } from "./paths";
 import path from "node:path";
 import { chatRelParts, libraryRelParts } from "../shared/naming";
 import { checkDocument, DOCUMENT_EXT, extOf, outputExt, sanitizeFilename, ZONE_IDENTIFIER } from "../shared/chat";
@@ -77,6 +78,7 @@ export class MediaStore {
     if (kind !== opts.expectedKind) throw new InvalidMediaError(kind === "image" ? "Muse trả về ảnh thay vì video" : "Muse trả về video thay vì ảnh");
     const sha256 = createHash("sha256").update(opts.bytes).digest("hex");
     if (opts.existingShas.includes(sha256)) return { duplicateOf: sha256 };
+    if (this.opts.libraryDir() === DASHBOARD_SMB && !dashboardSmbMounted()) throw new Error("SMB share is not mounted");
     const dir = this.stagingDir(opts.jobId);
     fs.mkdirSync(dir, { recursive: true });
     hideOnWindows(this.stagingRoot());
@@ -141,6 +143,7 @@ export class MediaStore {
     }
     const base = sanitizeFilename(opts.declaredName, ext, opts.n);
     const filename = extOf(base) === ext ? base : sanitizeFilename(`${base.replace(/\.[A-Za-z0-9]{1,10}$/, "")}.${ext}`, ext, opts.n);
+    if (this.opts.libraryDir() === DASHBOARD_SMB && !dashboardSmbMounted()) throw new Error("SMB share is not mounted");
     const dir = this.stagingDir(opts.jobId);
     fs.mkdirSync(dir, { recursive: true });
     hideOnWindows(this.stagingRoot());

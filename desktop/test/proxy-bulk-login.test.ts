@@ -32,6 +32,17 @@ describe("AC-HP-03 — login navigation outcomes", () => {
   let h: Harness;
   afterEach(() => h?.close());
 
+  it("restores a new account after its sign-in window is cancelled", async () => {
+    h = makeHarness({ autoLogin: false, museOnly: true });
+    const [id] = await seedAccounts(h, ["Mây"]);
+    h.repo.updateAccount(id, { state: "new" });
+    h.coord.openLogin(id, "muse");
+    expect(h.repo.getAccount(id)?.state).toBe("logging_in");
+    h.coord.cancelLogin(id);
+    await settle(h, 3);
+    expect(h.repo.getAccount(id)?.state).toBe("new");
+  });
+
   it("marks the new account and its proxy when Muse cannot load through that proxy", async () => {
     h = makeHarness({ loginResult: "proxy_failed", museOnly: true });
     const [id] = await seedAccounts(h, ["Mây"]);

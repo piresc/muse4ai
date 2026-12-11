@@ -25,6 +25,7 @@ import { ElectronHttpChannel, type HttpChannel } from "./adapter/muse/httpChanne
 import type { MuseAdapter, VibesAdapter } from "./adapter/types";
 import { FakeVibesAdapter, type FakeVibesConfig, type FakeVibesStep } from "./adapter/vibes/fake";
 import { Coordinator, type Notice } from "./coordinator";
+import { startDashboardAccounts } from "./dashboardAccounts";
 import { CorruptStoreError, dailyBackup, latestGoodBackup, MigrationError, openDatabase, readSchemaVersion, restoreFromBackup, SCHEMA_VERSION, type SqliteModule } from "./db";
 import { BlobStore } from "./employee/blobs";
 import { MuseFiles } from "./employee/museFiles";
@@ -602,6 +603,7 @@ async function boot(): Promise<void> {
     binDir: path.join(paths.local, "bin"),
     tunnel: { fetch: (input, init) => net.fetch(input as string, init as RequestInit) },
   });
+  let stopDashboardAccounts: (() => void) | undefined;
 
   // ---------- Build 3.3 updates + rollback (AC-UPD, AC-RBK). Test mode may point at a lab release on 127.0.0.1.
   const testUpdateUrl = TEST ? process.env.MUSE4AI_UPDATE_URL : undefined;
@@ -840,6 +842,7 @@ async function boot(): Promise<void> {
     employees.stop();
     api.killNow();
     void api.shutdown();
+    stopDashboardAccounts?.();
     void coord.stop();
     accounts.closeAll();
     probe.destroy();
@@ -1059,12 +1062,32 @@ async function boot(): Promise<void> {
   tasks.recover();
   mark("queue");
   setTimeout(() => afterFirstFrame("timer"), AFTER_FIRST_FRAME_MS);
+  if (process.env.MUSE4AI_CONTAINER === "1") {
+    coord.setSetting("apiAccess", "local");
+    coord.setSetting("apiDomainEnabled", false);
+    coord.setSetting("apiPort", 47821);
+    coord.setSetting("apiEnabled", true);
+    const keys = path.join(app.getPath("appData"), "muse4ai-dash");
+    fs.mkdirSync(keys, { recursive: true, mode: 0o700 });
+    for (const [file, scope] of [["key", "generate"], ["key.staff", "staff"]] as const) {
+      const target = path.join(keys, file);
+      if (!fs.existsSync(target)) {
+        const { token } = api.createKey(`Container dashboard ${scope} ${randomUUID().slice(0, 8)}`, scope);
+        fs.writeFileSync(target, token, { flag: "wx", mode: 0o600 });
+      }
+    }
+  }
   try {
     await api.init();
   } catch (e) {
     logger.log("error", "api", "init failed", { error: String(e) });
   }
   mark("api");
+  const runtime = process.env.MUSE4AI_DASHBOARD_RUNTIME;
+  if (process.platform === "linux" && runtime && path.isAbsolute(runtime)) {
+    stopDashboardAccounts = startDashboardAccounts(runtime, coord, accounts);
+    if (process.env.MUSE4AI_CONTAINER === "1") process.once("SIGTERM", doQuit);
+  }
   // Data and API are ready: answer the renderer's waiting commands and let the window show.
   coreReady = true;
   resolveCore(dispatcher);

@@ -1,0 +1,59 @@
+services:
+  muse4ai:
+    image: muse4ai-dashboard:2.1.0-beta.3
+    build:
+      context: ..
+      dockerfile: web-dashboard/Dockerfile
+      args:
+        APP_UID: ${MUSE_UID:-1000}
+        APP_GID: ${MUSE_GID:-1000}
+        APP_HOME: ${MUSE_HOME:-/home/muse}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    shm_size: 512m
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./chromium-seccomp.json
+    environment:
+      MUSE_DASH_OWNER: ${MUSE_DASH_OWNER:?Set your Tailscale login}
+      MUSE_DASH_ORIGIN: ${MUSE_DASH_ORIGIN:?Set the dashboard HTTPS origin}
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - >-
+          import http.client,json,os,socket;
+          s=socket.socket(socket.AF_UNIX); s.settimeout(3);
+          s.connect(os.environ['XDG_RUNTIME_DIR']+'/muse4ai-dashboard/ingress.sock');
+          c=http.client.HTTPConnection('localhost'); c.sock=s;
+          c.request('GET','/v1/status',headers={'Tailscale-User-Login':os.environ['MUSE_DASH_OWNER']});
+          r=c.getresponse(); assert r.status==200 and json.load(r)['service']=='muse4ai'
+      interval: 15s
+      timeout: 5s
+      start_period: 25s
+    volumes:
+      - type: bind
+        source: ${MUSE_DATA_DIR:-./state/data}
+        target: ${MUSE_HOME:-/home/muse}/.config/MuseStudio
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${MUSE_KEYS_DIR:-./state/keys}
+        target: ${MUSE_HOME:-/home/muse}/.config/muse4ai-dash
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${MUSE_LIBRARY_DIR:-./state/library}
+        target: ${MUSE_HOME:-/home/muse}/Pictures/Muse4AI
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${MUSE_RUNTIME_DIR:-./state/run}
+        target: /run/muse4ai
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${MUSE_SMB_DIR:-./state/smb-disabled}
+        target: /mnt/smb/tmp/Muse4AI
+        bind: {create_host_path: false}

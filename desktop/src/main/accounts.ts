@@ -422,6 +422,7 @@ export class AccountManager implements AccountUi {
         return failure.cls === "PROXY_FAILED" ? "proxy_failed" : "load_failed";
       }
     }
+    if (w.isDestroyed() || !w.isVisible()) return false;
     return new Promise<LoginResult>((resolve) => {
       let done = false;
       let busy = false;
@@ -498,6 +499,15 @@ export class AccountManager implements AccountUi {
         w.hide();
       }
     }
+  }
+
+  dashboardLoginPage(accountId: string) {
+    const main = this.windows.get(slotKey(accountId, "muse"));
+    if (!main || main.isDestroyed() || !main.isVisible()) return;
+    return this.extra.dashboardLoginPage(accountId) ?? (() => {
+      const { width, height } = main.getContentBounds();
+      return { contents: main.webContents, width, height };
+    })();
   }
 
   showTakeover(accountId: string, site: Site = "muse"): void {
